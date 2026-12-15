@@ -14,6 +14,8 @@
 
 [Offline demo output](docs/assets/mcpshimkit-demo-transcript.txt)
 
+![mcpshimkit 15-second offline sample · token counts are estimates](docs/assets/mcpshimkit-demo.gif)
+
 ![mcpshimkit before/after context budget comparison](docs/assets/mcpshimkit-demo.svg)
 
 ---

@@ -14,6 +14,8 @@
 
 [离线演示输出](docs/assets/mcpshimkit-demo-transcript.txt)
 
+![mcpshimkit 15 秒离线样例 · Token 数按字符估算](docs/assets/mcpshimkit-demo.gif)
+
 ![mcpshimkit 编译前后上下文预算对比](docs/assets/mcpshimkit-demo.svg)
 
 ---

@@ -538,7 +538,7 @@ class TestRun(unittest.TestCase):
     def test_cli_version_and_invalid_cli_args(self) -> None:
         code, stdout, _ = _run_cli(["--version"])
         self.assertEqual(code, EXIT_OK)
-        self.assertIn("mcpshimkit 0.1.0-preview.1", stdout)
+        self.assertIn("mcpshimkit 0.1.0-preview.2", stdout)
 
         code2, stdout2, _ = _run_cli(["run", "--json"])
         self.assertEqual(code2, EXIT_UNABLE)
