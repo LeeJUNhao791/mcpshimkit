@@ -1,0 +1,29 @@
+=== mcpshimkit offline before/after demo ===
+
+[1/4] audit examples/multi-server-catalog.json (1.73 ms)
+      Servers / Tools    : 3 servers, 42 tools
+      Raw catalog        : 71,616 bytes (~17,904 tokens)
+      Compact schemas    : 52,115 bytes (~13,029 tokens)
+      Compiled SKILL.md  : 1,155 bytes (~289 tokens)
+      Token reduction    : 98.39% vs raw (97.78% vs compact) [heuristic: ceil(chars / 4)]
+
+[2/4] compile --out <new-dir> --emit-skill (31.34 ms)
+      Generated shims    : 42 tool shims + bin/mcpshimkit_shim.py
+      manifest.json      : sha256=a1f9ade1de5f008c...
+      SKILL.md           : 1,155 bytes (~289 tokens)
+
+[3/4] run gh_get_issue_logs --replay-cassette --max-lines 12 --redact (5.52 ms)
+      Headroom guard     : 200 lines (~5,380 tokens) -> 12 lines (~300 tokens)
+      Redactions applied : 4 {"linux_user_path": 1, "secret_github_classic": 1, "secret_sk_prefix": 1, "windows_user_path": 1}
+      Overflow spilled   : overflow-gh_get_issue_logs-12ae87fc89c5.txt (create-only, already redacted)
+      Preview (first 5 lines):
+        | 2026-12-14T10:00:01Z [INFO] Starting diagnostic collector for acme/widget issue #402
+        | 2026-12-14T10:00:02Z [INFO] Local checkout path: <REDACTED_USER_PATH>\workspace\widget\runner.py
+        | 2026-12-14T10:00:03Z [WARN] Auth header prefix detected during debug dump: <REDACTED_SECRET>
+        | 2026-12-14T10:00:04Z [INFO] Mirror runner cache located at <REDACTED_USER_PATH>/builds/widget-402.log
+        | 2026-12-14T10:00:05Z [WARN] Fallback API token in trace: <REDACTED_SECRET>
+
+[4/4] run gh_list_issues --jq-path items[].title (0.44 ms)
+      Filtered output    : ['Fix webhook delivery_id schema validation', 'Cap MCP tool output headroom in CI runner', 'Add offline replay cassette support for regression tests']
+
+Total offline pipeline time: 39.04 ms (zero network calls, zero LLM tokens)

@@ -1,0 +1,1254 @@
+{
+  "servers": {
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "tools": [
+        {
+          "name": "gh_list_repos",
+          "description": "List repositories accessible to an organization or user account with visibility filtering, sorting, archived status flags, and deterministic pagination controls.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {"type": "string", "description": "GitHub organization or user login handle."},
+              "visibility": {"type": "string", "enum": ["all", "public", "private"], "description": "Filter repositories by visibility scope."},
+              "sort": {"type": "string", "enum": ["created", "updated", "pushed", "full_name"], "description": "Repository sort key returned by the upstream API."},
+              "direction": {"type": "string", "enum": ["asc", "desc"], "description": "Sort direction for paginated results."},
+              "include_archived": {"type": "boolean", "description": "Include read-only archived repositories in the returned list."},
+              "page_size": {"type": "integer", "description": "Maximum number of repository records per page (1 to 100, default 30)."},
+              "cursor": {"type": "string", "description": "Opaque cursor token returned from a previous page response."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["owner"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_get_repo",
+          "description": "Retrieve full repository metadata including default branch, license identifier, topics, vulnerability alerts flag, and branch protection rollup.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "include_topics": {"type": "boolean", "description": "Include repository topic tags and language byte breakdown."},
+              "include_branch_protection": {"type": "boolean", "description": "Include summary of required status checks on default branch."},
+              "include_metadata": {"type": "boolean", "description": "Include extended timestamps, actor IDs, and rate-limit headers."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_list_issues",
+          "description": "Search and list issues in a repository filtered by lifecycle state, labels, assignee, milestone, and updated timestamp.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "state": {"type": "string", "enum": ["open", "closed", "all"], "description": "Issue lifecycle state filter."},
+              "labels": {"type": "array", "items": {"type": "string"}, "description": "Return issues matching every label name in this list."},
+              "assignee": {"type": "string", "description": "Filter by assigned GitHub username or 'none'."},
+              "since": {"type": "string", "description": "ISO-8601 UTC timestamp restricting issues updated on or after this instant."},
+              "page_size": {"type": "integer", "description": "Maximum number of issues returned per page (1 to 100)."},
+              "cursor": {"type": "string", "description": "Opaque pagination cursor token for resuming traversal."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_get_issue",
+          "description": "Fetch complete issue body, labels, assignees, milestone, linked pull requests, and reaction counts by numeric issue identifier.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "issue_number": {"type": "integer", "description": "Positive numeric issue identifier."},
+              "include_comments": {"type": "boolean", "description": "Include timeline comments in chronological order."},
+              "include_reactions": {"type": "boolean", "description": "Include reaction count rollups for the issue body."},
+              "page_size": {"type": "integer", "description": "Maximum number of comments returned when include_comments is enabled."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo", "issue_number"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_get_issue_logs",
+          "description": "Retrieve CI failure diagnostics, build traces, worker shards, and attached reproduction logs associated with a repository issue number.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "issue_number": {"type": "integer", "description": "Positive numeric issue identifier."},
+              "include_raw_trace": {"type": "boolean", "description": "Include full raw worker log lines and stack frames."},
+              "severity_min": {"type": "string", "enum": ["DEBUG", "INFO", "WARN", "ERROR"], "description": "Minimum log severity level to request from the collector."},
+              "page_size": {"type": "integer", "description": "Maximum number of log chunks per response."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo", "issue_number"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_create_issue",
+          "description": "Create a new repository issue with structured markdown description, labels, assignees, and optional milestone association.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "title": {"type": "string", "description": "Concise issue summary title."},
+              "body": {"type": "string", "description": "Markdown issue body with reproduction steps and environment details."},
+              "labels": {"type": "array", "items": {"type": "string"}, "description": "List of label names to attach upon creation."},
+              "assignees": {"type": "array", "items": {"type": "string"}, "description": "GitHub login handles assigned to the issue."},
+              "milestone": {"type": "integer", "description": "Optional numeric milestone identifier."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo", "title"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_update_issue",
+          "description": "Modify title, body, lifecycle state, labels, or assignees on an existing repository issue with optimistic concurrency verification.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "issue_number": {"type": "integer", "description": "Target issue number to update."},
+              "title": {"type": "string", "description": "Updated issue headline."},
+              "body": {"type": "string", "description": "Updated markdown issue body."},
+              "state": {"type": "string", "enum": ["open", "closed"], "description": "New lifecycle state for the issue."},
+              "labels": {"type": "array", "items": {"type": "string"}, "description": "Replacement list of labels for the issue."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo", "issue_number"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_list_pull_requests",
+          "description": "List pull requests in a repository with head/base branch filters, draft visibility, mergeability state, and pagination.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "state": {"type": "string", "enum": ["open", "closed", "all"], "description": "Pull request lifecycle state filter."},
+              "base": {"type": "string", "description": "Filter pull requests targeting this base branch."},
+              "head": {"type": "string", "description": "Filter pull requests originating from this head user:branch."},
+              "include_drafts": {"type": "boolean", "description": "Include draft pull requests in the returned list."},
+              "page_size": {"type": "integer", "description": "Maximum number of pull requests returned per page (1 to 100)."},
+              "cursor": {"type": "string", "description": "Opaque cursor token returned from a prior page."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_get_pull_request",
+          "description": "Fetch detailed pull request metadata including additions, deletions, changed files count, review decision, and CI check rollup.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "pull_number": {"type": "integer", "description": "Positive numeric pull request identifier."},
+              "include_checks": {"type": "boolean", "description": "Include aggregated status checks and workflow run conclusions."},
+              "include_files": {"type": "boolean", "description": "Include list of changed file paths and per-file diff statistics."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo", "pull_number"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_get_pr_diff",
+          "description": "Download unified diff hunks for a pull request with optional path glob filtering, context line tuning, and binary file omission.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "pull_number": {"type": "integer", "description": "Positive numeric pull request identifier."},
+              "path_glob": {"type": "string", "description": "Optional glob pattern restricting diff hunks to matching files."},
+              "context_lines": {"type": "integer", "description": "Number of unchanged surrounding context lines per hunk."},
+              "ignore_whitespace": {"type": "boolean", "description": "Ignore whitespace-only line modifications in diff output."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo", "pull_number"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_list_pr_reviews",
+          "description": "List submitted code reviews, inline review comment threads, resolution state, and requested reviewers for a pull request.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "pull_number": {"type": "integer", "description": "Positive numeric pull request identifier."},
+              "include_resolved": {"type": "boolean", "description": "Include already-resolved inline review comment threads."},
+              "page_size": {"type": "integer", "description": "Maximum number of review items returned per page."},
+              "cursor": {"type": "string", "description": "Opaque cursor token for paginated review threads."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo", "pull_number"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_list_workflows",
+          "description": "List GitHub Actions workflow YAML definitions configured under .github/workflows along with activation state and badge URLs.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "include_disabled": {"type": "boolean", "description": "Include manually or automatically disabled workflows."},
+              "page_size": {"type": "integer", "description": "Maximum number of workflow records returned per page."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_list_workflow_runs",
+          "description": "Query recent GitHub Actions workflow runs filtered by branch, event trigger, actor handle, execution status, and conclusion.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "branch": {"type": "string", "description": "Git branch name restricting returned workflow runs."},
+              "event": {"type": "string", "description": "Trigger event name such as push, pull_request, or schedule."},
+              "status": {"type": "string", "enum": ["queued", "in_progress", "completed"], "description": "Workflow run lifecycle status filter."},
+              "conclusion": {"type": "string", "enum": ["success", "failure", "cancelled", "skipped"], "description": "Completed workflow run outcome filter."},
+              "page_size": {"type": "integer", "description": "Maximum number of runs returned per page (1 to 100)."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_get_file_contents",
+          "description": "Fetch UTF-8 file contents or directory listing at a specific git branch, tag, or commit SHA with optional byte offset window.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {"type": "string", "description": "Repository slug in owner/name format."},
+              "path": {"type": "string", "description": "Repository-relative file or directory path."},
+              "ref": {"type": "string", "description": "Git branch name, tag, or commit SHA."},
+              "include_blame": {"type": "boolean", "description": "Include last-commit author and SHA metadata for the file."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["repo", "path"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "gh_search_code",
+          "description": "Search indexed repository code across files using path, language, extension, and symbol qualifiers with match snippets.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {"type": "string", "description": "Code search query expression with optional GitHub qualifiers."},
+              "repo": {"type": "string", "description": "Optional owner/name repository scope restriction."},
+              "language": {"type": "string", "description": "Optional programming language qualifier (e.g. python, typescript)."},
+              "page_size": {"type": "integer", "description": "Maximum number of matching files returned per page."},
+              "cursor": {"type": "string", "description": "Opaque cursor token returned from a prior search page."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["query"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres"
+      ],
+      "tools": [
+        {
+          "name": "pg_list_schemas",
+          "description": "Enumerate accessible PostgreSQL database schemas excluding internal pg_toast partitions unless system catalogs are requested.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "include_system": {"type": "boolean", "description": "Include pg_catalog and information_schema system schemas."},
+              "include_owner": {"type": "boolean", "description": "Include schema owner role and ACL summary."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_list_tables",
+          "description": "List base tables, partitioned tables, and materialized views with estimated live row counts, toast footprint, and total disk size.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "schema": {"type": "string", "description": "Target PostgreSQL schema name (defaults to public)."},
+              "include_partitions": {"type": "boolean", "description": "Include leaf partition tables in addition to parent tables."},
+              "min_rows": {"type": "integer", "description": "Minimum estimated live row count threshold."},
+              "page_size": {"type": "integer", "description": "Maximum number of tables returned per page."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_describe_table",
+          "description": "Inspect column types, nullability, default expressions, primary keys, foreign key references, and check constraints for a table.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "table": {"type": "string", "description": "Schema-qualified or unqualified table name."},
+              "include_constraints": {"type": "boolean", "description": "Include check, unique, and foreign-key constraint DDL."},
+              "include_comments": {"type": "boolean", "description": "Include pg_description column and table documentation comments."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database", "table"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_list_indexes",
+          "description": "Inspect B-tree, GIN, GiST, BRIN, and partial indexes on a table along with index size, uniqueness, and scan counters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "table": {"type": "string", "description": "Target table name to inspect."},
+              "include_unused_only": {"type": "boolean", "description": "Filter output to indexes with zero recorded idx_scan counts."},
+              "include_definition": {"type": "boolean", "description": "Include pg_get_indexdef SQL DDL for each index."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database", "table"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_query_readonly",
+          "description": "Execute a strictly read-only parameterized SELECT query inside a READ ONLY transaction with statement_timeout and row cap guards.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "sql": {"type": "string", "description": "Read-only SELECT SQL statement to execute."},
+              "params": {"type": "array", "items": {"type": "string"}, "description": "Optional positional bind parameter values."},
+              "row_limit": {"type": "integer", "description": "Hard cap on maximum returned rows (1 to 1000)."},
+              "timeout_ms": {"type": "integer", "description": "Statement timeout in milliseconds enforced on the session."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database", "sql"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_explain_query",
+          "description": "Run EXPLAIN (FORMAT JSON) on a read-only SQL statement to inspect join strategy, buffer hits, cost estimates, and index usage.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "sql": {"type": "string", "description": "SQL query to plan without mutating persistent state."},
+              "analyze": {"type": "boolean", "description": "Execute inside a rolled-back read-only transaction to collect actual timings."},
+              "buffers": {"type": "boolean", "description": "Include shared/local buffer hit and read statistics."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database", "sql"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_list_views",
+          "description": "List regular views and materialized views in a schema along with SQL definitions and last refresh timestamps.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "schema": {"type": "string", "description": "Target schema name (defaults to public)."},
+              "include_sql": {"type": "boolean", "description": "Include formatted SQL view definitions."},
+              "page_size": {"type": "integer", "description": "Maximum number of views returned per page."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_table_bloat_report",
+          "description": "Estimate dead tuples, autovacuum lag, freeze age, and table/index bloat ratio for PostgreSQL capacity planning.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "schema": {"type": "string", "description": "Optional schema restriction."},
+              "min_size_mb": {"type": "number", "description": "Minimum relation size threshold in MiB."},
+              "min_dead_ratio": {"type": "number", "description": "Minimum dead-to-live tuple ratio threshold between 0 and 1."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_active_queries",
+          "description": "Inspect pg_stat_activity for active connections, wait events, lock contention, application names, and query durations.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "state": {"type": "string", "enum": ["active", "idle", "idle in transaction", "all"], "description": "Filter sessions by PostgreSQL activity state."},
+              "min_duration_ms": {"type": "integer", "description": "Only return queries running at least this many milliseconds."},
+              "page_size": {"type": "integer", "description": "Maximum number of activity rows returned."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_lock_graph",
+          "description": "Inspect blocking and blocked backend PIDs from pg_locks to diagnose transaction lock chains and deadlocks.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "include_granted": {"type": "boolean", "description": "Include currently granted locks alongside waiting lock edges."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_list_extensions",
+          "description": "List installed PostgreSQL extensions with installed version, default available version, and target schema.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "include_available": {"type": "boolean", "description": "Include uninstalled extensions listed in pg_available_extensions."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_list_roles",
+          "description": "List database roles, login privileges, role memberships, and connection limits (password hashes are strictly excluded).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "login_only": {"type": "boolean", "description": "Restrict output to roles with rolcanlogin enabled."},
+              "include_memberships": {"type": "boolean", "description": "Include parent/child role grant edges."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_replication_status",
+          "description": "Inspect streaming replication lag bytes, replay latency, WAL LSN positions, and synchronous standby status.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "include_slots": {"type": "boolean", "description": "Include logical and physical pg_replication_slots state."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_slow_query_digest",
+          "description": "Query pg_stat_statements top normalized SQL digests ordered by total execution time, mean latency, or call frequency.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "database": {"type": "string", "description": "Logical database connection profile identifier."},
+              "order_by": {"type": "string", "enum": ["total_exec_time", "mean_exec_time", "calls"], "description": "Ranking metric for slow query ordering."},
+              "limit": {"type": "integer", "description": "Maximum number of SQL digests to return (1 to 100)."},
+              "min_calls": {"type": "integer", "description": "Ignore query digests executed fewer than this many times."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["database"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "linear": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/mcp-server-linear"
+      ],
+      "tools": [
+        {
+          "name": "ln_list_teams",
+          "description": "List Linear engineering teams with short keys, workflow state definitions, triage rules, and active sprint cycle metadata.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "include_archived": {"type": "boolean", "description": "Include archived engineering teams."},
+              "include_states": {"type": "boolean", "description": "Include per-team workflow state definitions."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_list_issues",
+          "description": "Query Linear issues filtered by team key, workflow state category, priority rank, assignee, label, and active cycle.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "team_key": {"type": "string", "description": "Short team key such as ENG, SEC, or INFRA."},
+              "state_type": {"type": "string", "enum": ["triage", "backlog", "unstarted", "started", "completed", "canceled"], "description": "Workflow state category filter."},
+              "priority": {"type": "integer", "description": "Priority rank from 0 (none) to 4 (low)."},
+              "assignee": {"type": "string", "description": "Assignee email or display handle filter."},
+              "page_size": {"type": "integer", "description": "Maximum number of Linear issues per page (1 to 100)."},
+              "cursor": {"type": "string", "description": "Opaque GraphQL pagination cursor."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["team_key"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_get_issue",
+          "description": "Retrieve complete Linear issue metadata, sub-issues, comments, attachments, linked PRs, and suggested git branch name.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "issue_id": {"type": "string", "description": "Linear issue key such as ENG-402."},
+              "include_comments": {"type": "boolean", "description": "Include chronological discussion comments."},
+              "include_sub_issues": {"type": "boolean", "description": "Include child sub-issue summaries and states."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["issue_id"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_create_issue",
+          "description": "Create a new Linear issue in a team backlog or active cycle with labels, priority rank, estimate points, and project link.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "team_key": {"type": "string", "description": "Target team key such as ENG."},
+              "title": {"type": "string", "description": "Concise issue headline."},
+              "description": {"type": "string", "description": "Markdown specification and acceptance criteria."},
+              "priority": {"type": "integer", "description": "Priority level from 0 (none) to 4 (low)."},
+              "estimate": {"type": "integer", "description": "Story point estimate value."},
+              "labels": {"type": "array", "items": {"type": "string"}, "description": "List of label names to attach."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["team_key", "title"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_update_issue",
+          "description": "Update an existing Linear issue workflow state, priority, assignee, estimate points, or sprint cycle assignment.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "issue_id": {"type": "string", "description": "Target Linear issue key such as ENG-402."},
+              "state": {"type": "string", "description": "Target workflow state name."},
+              "priority": {"type": "integer", "description": "Updated priority rank (0 to 4)."},
+              "assignee": {"type": "string", "description": "Updated assignee handle."},
+              "estimate": {"type": "integer", "description": "Updated story point estimate."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["issue_id"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_add_comment",
+          "description": "Append a markdown engineering note, triage decision, or verification summary comment to a Linear issue.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "issue_id": {"type": "string", "description": "Target Linear issue key."},
+              "body": {"type": "string", "description": "Markdown comment content."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["issue_id", "body"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_list_cycles",
+          "description": "List past, active, and upcoming sprint cycles for a team along with start/end dates and scope completion percentages.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "team_key": {"type": "string", "description": "Target team key."},
+              "include_completed": {"type": "boolean", "description": "Include historical completed sprint cycles."},
+              "page_size": {"type": "integer", "description": "Maximum number of cycles returned per page."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["team_key"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_get_cycle_progress",
+          "description": "Compute burndown points, completed issue count, scope creep deltas, and carry-over risk for a specific team sprint cycle.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "team_key": {"type": "string", "description": "Target team key."},
+              "cycle_number": {"type": "integer", "description": "Positive numeric sprint cycle index."},
+              "include_issue_breakdown": {"type": "boolean", "description": "Include per-issue status breakdown inside the cycle."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["team_key", "cycle_number"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_list_projects",
+          "description": "List Linear roadmap projects with project lead, target ship date, health indicator, and milestone completion percentage.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "status": {"type": "string", "enum": ["planned", "started", "paused", "completed", "canceled"], "description": "Project lifecycle status filter."},
+              "team_key": {"type": "string", "description": "Optional team scope filter."},
+              "page_size": {"type": "integer", "description": "Maximum number of projects returned per page."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_get_project",
+          "description": "Fetch full project specification, milestone dates, linked engineering teams, and recent status health updates.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "project_slug": {"type": "string", "description": "URL slug or unique identifier of the Linear project."},
+              "include_milestones": {"type": "boolean", "description": "Include ordered milestone definitions and target dates."},
+              "include_updates": {"type": "boolean", "description": "Include recent project status update posts."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["project_slug"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_list_labels",
+          "description": "List workspace-wide and team-scoped issue labels with descriptions, parent groups, and hex color codes.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "team_key": {"type": "string", "description": "Optional team key restricting returned labels."},
+              "include_groups": {"type": "boolean", "description": "Include parent label group containers."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_search_issues",
+          "description": "Full-text search across Linear issue titles, descriptions, and comments with optional team and state category filtering.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {"type": "string", "description": "Full-text search query string."},
+              "team_key": {"type": "string", "description": "Optional team key restriction."},
+              "state_type": {"type": "string", "enum": ["triage", "backlog", "unstarted", "started", "completed", "canceled"], "description": "Optional workflow state category filter."},
+              "page_size": {"type": "integer", "description": "Maximum number of search hits per page."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": ["query"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ln_list_roadmaps",
+          "description": "List portfolio-level engineering roadmaps and their associated projects, owners, and target delivery quarters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "include_completed": {"type": "boolean", "description": "Include completed historical roadmaps."},
+              "include_projects": {"type": "boolean", "description": "Include nested summary of projects inside each roadmap."},
+              "format": {
+                "type": "string",
+                "enum": ["json", "markdown", "summary"],
+                "description": "Preferred serialization format requested from the upstream MCP server before client-side rendering."
+              },
+              "output_fields": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional allowlist of top-level response field names to project from the upstream API payload when field selection is supported."
+              },
+              "include_audit_metadata": {
+                "type": "boolean",
+                "description": "Include extended request trace identifiers, actor audit timestamps, pagination cursors, and upstream rate-limit budget headers."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

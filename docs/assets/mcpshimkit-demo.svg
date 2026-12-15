@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-label="mcpshimkit before and after context budget comparison">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111933"/>
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="accentRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="440" rx="16" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="957" height="437" rx="15" fill="none" stroke="#253252" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="36" y="48" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" font-weight="700">mcpshimkit</text>
+  <rect x="150" y="27" width="128" height="26" rx="13" fill="#1e293b" stroke="#334155"/>
+  <text x="214" y="44" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">v0.1.0-preview.1</text>
+  <text x="36" y="76" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">Compile a 42-tool sample catalog into Python commands with on-demand help</text>
+
+  <!-- Left Panel: Before -->
+  <rect x="36" y="102" width="420" height="248" rx="12" fill="#0f172a" stroke="#3f1d2e" stroke-width="1.5"/>
+  <rect x="52" y="118" width="112" height="24" rx="6" fill="#450a0a"/>
+  <text x="108" y="134" text-anchor="middle" fill="#fca5a5" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">BEFORE (RAW MCP)</text>
+  <text x="52" y="170" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace" font-size="28" font-weight="700">~17,904 tokens</text>
+  <text x="52" y="192" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-size="12">71,616 raw bytes / 52,115 compact bytes (~13,029 tok)</text>
+
+  <!-- Full bloat bar -->
+  <rect x="52" y="210" width="388" height="18" rx="6" fill="#1e293b"/>
+  <rect x="52" y="210" width="388" height="18" rx="6" fill="url(#accentRed)"/>
+
+  <text x="52" y="254" fill="#cbd5e1" font-family="ui-monospace, Consolas, monospace" font-size="12">3 servers: github (15), postgres (14), linear (13)</text>
+  <text x="52" y="276" fill="#cbd5e1" font-family="ui-monospace, Consolas, monospace" font-size="12">42 full JSON Schemas injected on every turn</text>
+  <text x="52" y="298" fill="#fca5a5" font-family="ui-monospace, Consolas, monospace" font-size="12">200-line raw tool logs (~5,380 tok) flood context</text>
+  <text x="52" y="320" fill="#fca5a5" font-family="ui-monospace, Consolas, monospace" font-size="12">Host paths + ghp_/sk- tokens exposed verbatim</text>
+
+  <!-- Center Arrow -->
+  <polygon points="468,214 494,226 468,238" fill="#38bdf8"/>
+
+  <!-- Right Panel: After -->
+  <rect x="504" y="102" width="420" height="248" rx="12" fill="#0f172a" stroke="#134e4a" stroke-width="1.5"/>
+  <rect x="520" y="118" width="164" height="24" rx="6" fill="#064e3b"/>
+  <text x="602" y="134" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">AFTER (mcpshimkit COMPILE)</text>
+  <text x="520" y="170" fill="#34d399" font-family="ui-monospace, Consolas, monospace" font-size="28" font-weight="700">~289 tokens</text>
+  <rect x="742" y="146" width="164" height="28" rx="8" fill="#065f46"/>
+  <text x="824" y="165" text-anchor="middle" fill="#ecfdf5" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">-98.39% vs raw</text>
+  <text x="520" y="192" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-size="12">1,155 bytes SKILL.md + 42 standalone bin/*.py shims</text>
+
+  <!-- Tiny compiled bar -->
+  <rect x="520" y="210" width="388" height="18" rx="6" fill="#1e293b"/>
+  <rect x="520" y="210" width="10" height="18" rx="4" fill="url(#accentGreen)"/>
+
+  <text x="520" y="254" fill="#cbd5e1" font-family="ui-monospace, Consolas, monospace" font-size="12">On-demand flags via &lt;tool&gt;.py --help (0 prompt bloat)</text>
+  <text x="520" y="276" fill="#cbd5e1" font-family="ui-monospace, Consolas, monospace" font-size="12">--jq-path items[].title filters JSON before LLM sees it</text>
+  <text x="520" y="298" fill="#6ee7b7" font-family="ui-monospace, Consolas, monospace" font-size="12">Headroom guard: 200L -&gt; 12L (~300 tok) + overflow file</text>
+  <text x="520" y="320" fill="#6ee7b7" font-family="ui-monospace, Consolas, monospace" font-size="12">Built-in redaction: 4 leaks scrubbed (paths + secrets)</text>
+
+  <!-- Footer Metrics Strip -->
+  <rect x="36" y="370" width="888" height="46" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="56" y="398" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">Python 3.11+ stdlib only</text>
+  <text x="242" y="398" fill="#64748b" font-family="ui-monospace, Consolas, monospace" font-size="12">|</text>
+  <text x="260" y="398" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace" font-size="12">100% offline deterministic</text>
+  <text x="462" y="398" fill="#64748b" font-family="ui-monospace, Consolas, monospace" font-size="12">|</text>
+  <text x="480" y="398" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace" font-size="12">Heuristic: ceil(chars / 4)</text>
+  <text x="684" y="398" fill="#64748b" font-family="ui-monospace, Consolas, monospace" font-size="12">|</text>
+  <text x="702" y="398" fill="#34d399" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="600">Exit codes: 0 / 1 / 2</text>
+</svg>

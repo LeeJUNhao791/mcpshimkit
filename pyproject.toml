@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcpshimkit"
+version = "0.1.0rc1"
+description = "Compile exported MCP tool catalogs into standalone Python CLI wrappers and a compact SKILL.md."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "LeeJUNhao791"}]
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Build Tools",
+  "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/LeeJUNhao791/mcpshimkit"
+Repository = "https://github.com/LeeJUNhao791/mcpshimkit"
+Issues = "https://github.com/LeeJUNhao791/mcpshimkit/issues"
+
+[project.scripts]
+mcpshimkit = "mcpshimkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
