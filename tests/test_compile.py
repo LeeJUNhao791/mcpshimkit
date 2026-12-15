@@ -31,6 +31,31 @@ def _run_cli(argv: list[str]) -> tuple[int, str, str]:
 
 
 class TestCompile(unittest.TestCase):
+    def test_stdio_shim_rejects_tool_errors_and_missing_responses(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "compiled"
+            code, _, err = _run_cli(["compile", str(MULTI_CATALOG), "--out", str(out)])
+            self.assertEqual(code, EXIT_OK, err)
+            server = Path(tmp) / "server.py"
+            for response, expected, error in (
+                ({"id": 2, "result": {"isError": True, "content": []}}, EXIT_BLOCKED, "E_TOOL_ERROR"),
+                ({"id": 3, "result": {}}, EXIT_UNABLE, "E_STDIO_PROTOCOL"),
+                ({"id": 2, "result": {"isError": False, "content": []}}, EXIT_OK, None),
+            ):
+                with self.subTest(response=response):
+                    server.write_text(
+                        "import sys\nfor _ in range(3): sys.stdin.readline()\n"
+                        f"print({json.dumps(response)!r})\n", encoding="utf-8"
+                    )
+                    proc = subprocess.run(
+                        [sys.executable, str(out / "bin" / "gh_list_issues.py"),
+                         "--arg", "repo=acme/widget", "--stdio-cmd", f'"{sys.executable}" "{server}"', "--json"],
+                        capture_output=True, text=True, timeout=10,
+                    )
+                    self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
+                    if error:
+                        self.assertEqual(json.loads(proc.stdout)["error"]["code"], error)
+
     def test_compile_emit_skill_and_standalone_shim_execution(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "compiled"

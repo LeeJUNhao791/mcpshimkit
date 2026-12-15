@@ -2,6 +2,12 @@
 
 All notable changes to `mcpshimkit` are documented in this file.
 
+## Unreleased
+
+- Regenerate standalone wrappers in a new directory. They now exit 1 for stdio tool errors and 2 for missing or invalid result objects.
+- Add a 15-second offline demo to both READMEs and the source distribution.
+- Use a dedicated package description with absolute links.
+
 ## [v0.1.0-preview.1] - 2026-12-15
 
 ### Added

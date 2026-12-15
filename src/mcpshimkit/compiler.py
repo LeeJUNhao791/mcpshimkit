@@ -329,6 +329,10 @@ def main(argv: list[str] | None = None) -> int:
                         return _fail("E_TOOL_ERROR", str(obj["error"]), EXIT_BLOCKED, ns.as_json)
                     raw_resp = obj.get("result")
                     break
+            if not isinstance(raw_resp, dict):
+                return _fail("E_STDIO_PROTOCOL", "Missing or invalid tools/call result.", EXIT_UNABLE, ns.as_json)
+            if raw_resp.get("isError") is True:
+                return _fail("E_TOOL_ERROR", "Tool returned isError=true.", EXIT_BLOCKED, ns.as_json)
         finally:
             proc.terminate()
 
