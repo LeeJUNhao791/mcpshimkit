@@ -1,14 +1,14 @@
 # mcpshimkit
 
 [![CI](https://github.com/LeeJUNhao791/mcpshimkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mcpshimkit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mcpshimkit?include_prereleases)](https://github.com/LeeJUNhao791/mcpshimkit/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mcpshimkit)](https://github.com/LeeJUNhao791/mcpshimkit/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **English** | [简体中文](README.zh-CN.md)
 
 **Compile exported MCP tool catalogs into standalone Python CLI wrappers and a compact `SKILL.md`.**
 
-> Install this GitHub preview in a fresh virtual environment.
+> Stable release [**v0.1.0**](https://github.com/LeeJUNhao791/mcpshimkit/releases/tag/v0.1.0): install from source in a fresh virtual environment (`pip install --no-deps .` or `pip install --no-deps -e .`), or run directly with `PYTHONPATH=src python -B -m mcpshimkit`. GitHub tag `v0.1.0` matches `pyproject.toml` `0.1.0`; `mcpshimkit --version` prints `mcpshimkit 0.1.0`.
 
 *Pure Python 3.11+ standard library &middot; Zero third-party runtime dependencies &middot; 100% offline deterministic core &middot; Cross-platform (Linux, macOS, Windows)*
 

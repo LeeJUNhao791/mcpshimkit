@@ -1,14 +1,14 @@
 # mcpshimkit
 
 [![CI](https://github.com/LeeJUNhao791/mcpshimkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mcpshimkit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mcpshimkit?include_prereleases)](https://github.com/LeeJUNhao791/mcpshimkit/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mcpshimkit)](https://github.com/LeeJUNhao791/mcpshimkit/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [English](README.md) | **简体中文**
 
 **将导出的 MCP 工具目录编译为独立的 Python 命令行脚本和精简的 `SKILL.md`。**
 
-> 请在全新虚拟环境中安装此 GitHub 预览版。
+> 稳定版 [**v0.1.0**](https://github.com/LeeJUNhao791/mcpshimkit/releases/tag/v0.1.0)：可在全新虚拟环境中从源码安装（`pip install --no-deps .` 或 `pip install --no-deps -e .`），或通过 `PYTHONPATH=src python -B -m mcpshimkit` 直接运行。GitHub 标签 `v0.1.0` 与 `pyproject.toml` 中的 `0.1.0` 一致；`mcpshimkit --version` 输出 `mcpshimkit 0.1.0`。
 
 *纯 Python 3.11+ 标准库 &middot; 零第三方运行时依赖 &middot; 100% 离线确定性内核 &middot; 跨平台（Linux / macOS / Windows）*
 

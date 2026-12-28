@@ -2,6 +2,18 @@
 
 All notable changes to `mcpshimkit` are documented in this file.
 
+## [0.1.0] - 2026-12-28
+
+First stable SemVer release promoted from `v0.1.0-preview.2`.
+
+### Changed
+- Promoted package and runtime version to stable `0.1.0` across `pyproject.toml` (`0.1.0rc2` -> `0.1.0` and Trove classifier `Development Status :: 4 - Beta`), `src/mcpshimkit/__init__.py`, CLI `--version` (`mcpshimkit 0.1.0`), compiled manifest/wrapper metadata, and the overview SVG header badge.
+- Updated `README.md` and `README.zh-CN.md` release badges and headers to target stable `v0.1.0` (`/releases/latest`) while preserving exact 119/119 bilingual line parity.
+- Updated `tests/test_run.py` CLI version assertion to expect `mcpshimkit 0.1.0`.
+
+### Verification
+- Verified offline via `PYTHONPATH=src python -B -m unittest discover -s tests -v` and `python -B examples/run_demo.py` against the bundled synthetic catalog, replay cassette, and local mock stdio server; no external network or third-party MCP servers were contacted.
+
 ## [v0.1.0-preview.2] - 2026-12-15
 
 - Regenerate standalone wrappers in a new directory. They now exit 1 for stdio tool errors and 2 for missing or invalid result objects.

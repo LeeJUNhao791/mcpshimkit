@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcpshimkit"
-version = "0.1.0rc2"
+version = "0.1.0"
 description = "Compile exported MCP tool catalogs into standalone Python CLI wrappers and a compact SKILL.md."
 readme = "PYPI.md"
 requires-python = ">=3.11"
@@ -12,7 +12,7 @@ license = "MIT"
 authors = [{name = "LeeJUNhao791"}]
 dependencies = []
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
